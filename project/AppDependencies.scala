@@ -3,8 +3,8 @@ import sbt.*
 
 object AppDependencies {
 
-  private val bootstrapVer: String = "10.7.0"
-  private val mongoVer: String = "2.12.0"
+  private val bootstrapVer: String = "10.9.0"
+  private val mongoVer: String = "2.14.0"
   private val playFrameworkVersion = "play-30"
 
   val compile: Seq[ModuleID] = Seq(

@@ -88,7 +88,7 @@ end MappingStatusController
 object MappingStatusController:
 
   case class MappingStatusResponse(
-    continueUrl: String,
+    continueUrl: String
   )
   given OWrites[MappingStatusResponse] = Json.writes[MappingStatusResponse]
 

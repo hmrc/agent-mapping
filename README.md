@@ -20,18 +20,6 @@ This service is tested by the following automated test repositories:
 
 ## API
 
-### check if current logged-in user has any enrolments that are eligible for mapping
-    GET  /agent-mapping/mappings/eligibility
-
-responses:
-
-    200 OK
-    {
-        "hasEligibleEnrolments" : true | false
-    }
-
-    401 UNAUTHORIZED    if user is not authenticated (missing bearer token or no active session) or does not have agent affinity
-
 ### create mapping between ARN and available identifiers
 
     PUT  /agent-mapping/mappings/arn/:arn
@@ -66,39 +54,6 @@ responses:
     }
     
     404 NOT FOUND
-    
-### find VAT mappings for the given ARN
-
-    GET /agent-mapping/mappings/vat/:arn   
-    
-responses:
-
-    200 OK 
-    {
-        "mappings":[
-            { "arn" : "AARN0000002", "vrn" : "101747696" },
-            { "arn" : "AARN0000002", "vrn" : "101747641" }
-        ]
-    } 
-    
-    404 NOT FOUND
-    
-### find AgentCode mappings for the given ARN
-
-    GET /agent-mapping/mappings/agentcode/:arn   
-    
-responses:
-
-    200 OK 
-    {
-        "mappings":[
-            { "arn" : "AARN0000002", "agentCode" : "101747696" },
-            { "arn" : "AARN0000002", "agentCode" : "101747641" }
-        ]
-    } 
-    
-    404 NOT FOUND
-
 
 ### find other identifier mappings for the given ARN
 
@@ -127,15 +82,15 @@ responses:
 
     200 OK
     {
-        "sa": [ "A1111A", "A1111B" ],
-        "sdlt": [ "AAA0008" ],
-        "mgd": [ "737B.89" ],
-        "gts": [ "AB8964622K" ],
-        "ct": [ "B2121C" ],
-        "vat": [ "101747696", "101747641" ],
-        "novrn": [ "FGH7996KUJ" ],
-        "char": [ "FGH7996KUJ" ],
-        "paye": [ "F9876J" ]
+        "IR-SA-AGENT": [ "A1111A", "A1111B" ],
+        "IR-SDLT-AGENT": [ "AAA0008" ],
+        "HMRC-MGD-AGNT": [ "737B.89" ],
+        "HMRC-GTS-AGNT": [ "AB8964622K" ],
+        "IR-CT-AGENT": [ "B2121C" ],
+        "HMCE-VAT-AGNT": [ "101747696", "101747641" ],
+        "HMRC-NOVRN-AGNT": [ "FGH7996KUJ" ],
+        "HMRC-CHAR-AGENT": [ "FGH7996KUJ" ],
+        "IR-PAYE-AGENT": [ "F9876J" ]
     }
 
     200 OK
@@ -145,14 +100,15 @@ responses:
 
 ### find ARN mappings for the given enrolment key and agent code
 
-    GET /agent-mapping/mappings/key/:key/code/:code
+    GET /agent-mapping/mappings/service/:enrolmentService/value/:value
 
 path parameters:
 
-    :key - legacy enrolment key
-    :code - agent code
+    :enrolmentService - legacy enrolment key
+    :value - identifier for the enrolment (agent code)
 
-supported keys: `char`,`gts`,`mgd`,`novrn`,`ct`,`paye`,`sdlt`,`sa`,`vat`
+supported keys: 
+    "IR-SA-AGENT", "IR-SDLT-AGENT", "HMRC-MGD-AGNT", "HMRC-GTS-AGNT", "IR-CT-AGENT", "HMCE-VAT-AGNT", "HMRC-NOVRN-AGNT", "HMRC-CHAR-AGENT", "IR-PAYE-AGENT"
 
 responses:
 
@@ -182,6 +138,11 @@ responses:
 
     401 UNAUTHORIZED    if user is not authenticated
 
+### check mapping status for the given ARN
+
+    GET /mapping-status/service/:enrolmentService/value/:value
+
+    See mappings-status-api.yaml for details of the response.
 
 ### License
 

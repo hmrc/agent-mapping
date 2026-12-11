@@ -103,31 +103,6 @@ with ScalaFutures:
     }
   }
 
-  "AuthorisedWithEnrolments" should {
-    def response = mockAuthActions.authorisedWithEnrolments(authorisedWithEnrolmentsAction).apply(fakeRequestAny)
-
-    "return 200 and true if the user has eligible enrolments" in {
-      authStub[Enrolments](Future.successful(Enrolments(saEnrolment)))
-
-      status(response) shouldBe 200
-      contentAsString(response) shouldBe "true"
-    }
-
-    "return 200 and false if the user has ineligible enrolments" in {
-      authStub[Enrolments](Future.successful(Enrolments(agentEnrolment)))
-
-      status(response) shouldBe 200
-      contentAsString(response) shouldBe "false"
-    }
-
-    "return 200 and false if the user has no enrolments1" in {
-      authStub[Enrolments](Future.successful(Enrolments(Set.empty)))
-
-      status(response) shouldBe 200
-      contentAsString(response) shouldBe "false"
-    }
-  }
-
   "AuthorisedWithAgentCode" should {
     def response = mockAuthActions.authorisedWithAgentCode(authorisedWithAgentCodeAction).apply(fakeRequestAny)
 
