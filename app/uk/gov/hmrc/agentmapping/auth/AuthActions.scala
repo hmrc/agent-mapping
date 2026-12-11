@@ -43,19 +43,7 @@ extends BackendController(cc)
 with AuthorisedFunctions
 with RequestAwareLogging:
 
-  private type HasEligibleEnrolments = Boolean
   private type ProviderId = String
-
-  def authorisedWithEnrolments(
-    body: Request[AnyContent] => HasEligibleEnrolments => Future[Result]
-  )(
-    implicit ec: ExecutionContext
-  ): Action[AnyContent] = Action.async { implicit request =>
-    authorised(AuthProviders(GovernmentGateway) and AffinityGroup.Agent)
-      .retrieve(allEnrolments)(allEnrolments => body(request)(captureIdentifiersFrom(allEnrolments).nonEmpty))
-      .recover { case _: AuthorisationException => Unauthorized }
-  }
-  end authorisedWithEnrolments
 
   case class AuthorisedAgentRequest[A](
     groupId: String,
