@@ -110,10 +110,6 @@ with ScalaFutures:
 
   val findSAMappingsRequest: String = s"/agent-mapping/mappings/sa/${registeredArn.value}"
 
-  val findVATMappingsRequest: String = s"/agent-mapping/mappings/vat/${registeredArn.value}"
-
-  val findAgentCodeMappingsRequest: String = s"/agent-mapping/mappings/agentcode/${registeredArn.value}"
-
   def findMappingsRequestByKey(key: String): String = s"/agent-mapping/mappings/key/$key/arn/${registeredArn.value}"
 
   val testOnlyDeleteMappingsRequest: String = s"/agent-mapping/test-only/mappings/${registeredArn.value}"
@@ -498,30 +494,6 @@ with ScalaFutures:
       )
     }
 
-    "return 200 status with a json body representing the mappings that match the supplied arn for agent code" in {
-      isLoggedIn
-      agentCodeRepo.store(registeredArn, "ABCDE1").futureValue
-      agentCodeRepo.store(registeredArn, "ABCDE2").futureValue
-
-      val response = callGet(findAgentCodeMappingsRequest)
-
-      response.status shouldBe 200
-      response.json shouldBe Json.obj(
-        "mappings" -> Json.arr(
-          Json.obj(
-            "arn" -> "AARN0000002",
-            "agentCode" -> "ABCDE1",
-            "created" -> LocalDate.now()
-          ),
-          Json.obj(
-            "arn" -> "AARN0000002",
-            "agentCode" -> "ABCDE2",
-            "created" -> LocalDate.now()
-          )
-        )
-      )
-    }
-
     Seq(
       IRCTAGENTTestFixture,
       HMRCGTSAGNTTestFixture,
@@ -566,11 +538,6 @@ with ScalaFutures:
       isLoggedIn
       callGet(findSAMappingsRequest).status shouldBe 404
     }
-
-    "return 404 when there are no mappings that match the supplied arn for vat" in {
-      isLoggedIn
-      callGet(findVATMappingsRequest).status shouldBe 404
-    }
   }
 
   "test-only delete" should {
@@ -590,53 +557,6 @@ with ScalaFutures:
     "return no content when no record is deleted" in {
       val deleteResponse = callDelete(testOnlyDeleteMappingsRequest)
       deleteResponse.status shouldBe 204
-    }
-  }
-
-  "hasEligibleEnrolments" should {
-
-    def request = callGet(hasEligibleRequest)
-
-    fixtures.foreach(behave like checkEligibility(_))
-
-    def checkEligibility(testFixture: TestFixture): Unit = {
-
-      s"return 200 status with a json body with hasEligibleEnrolments=true when user has enrolment: ${testFixture.legacyAgentEnrolmentType.key}" in {
-        givenUserIsAuthorisedFor(
-          testFixture.legacyAgentEnrolmentType.key,
-          testFixture.identifierKey,
-          testFixture.identifierValue,
-          "testCredId",
-          agentCodeOpt = Some(agentCode),
-          expectedRetrievals = Seq("allEnrolments")
-        )
-
-        request.status shouldBe 200
-        val json = request.json
-        (json \ "hasEligibleEnrolments").as[Boolean] shouldBe true
-      }
-
-      s"return 200 with hasEligibleEnrolments=false when user has only ineligible enrolment: ${testFixture.dbKey}" in {
-        givenUserIsAuthorisedWithNoEnrolments(
-          "testCredId",
-          agentCodeOpt = Some(agentCode)
-        )
-        request.status shouldBe 200
-        val json = request.json
-        (json \ "hasEligibleEnrolments").as[Boolean] shouldBe false
-      }
-
-      s"return 401 if user is not logged in for ${testFixture.dbKey}" in {
-        givenUserNotAuthorisedWithError("MissingBearerToken")
-
-        request.status shouldBe 401
-      }
-
-      s"return 401 if user is logged in but does not have agent affinity for ${testFixture.dbKey}" in {
-        givenUserNotAuthorisedWithError("UnsupportedAffinityGroup")
-
-        request.status shouldBe 401
-      }
     }
   }
 

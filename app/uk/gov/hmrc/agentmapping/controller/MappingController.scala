@@ -47,11 +47,6 @@ class MappingController @Inject() (
 extends BackendController(cc)
 with RequestAwareLogging:
 
-  def hasEligibleEnrolments: Action[AnyContent] = authActions.authorisedWithEnrolments { implicit request => hasEligibleEnrolments =>
-    Future.successful(Ok(Json.obj("hasEligibleEnrolments" -> hasEligibleEnrolments)))
-  }
-  end hasEligibleEnrolments
-
   def createMapping(arn: Arn): Action[AnyContent] = authActions.authorisedWithAgentCode { implicit request => identifiers => providerId =>
     for alreadyMapped <- mappingService.createMappings(
         arn,
@@ -102,21 +97,6 @@ with RequestAwareLogging:
       }
   }
   end findSaMappings
-
-  def findAgentCodeMappings(arn: Arn): Action[AnyContent] = Action.async { implicit request =>
-    authActions.authorised():
-      repositories.get(LegacyAgentEnrolmentType.AgentCode).findBy(arn) map { matches =>
-        if matches.nonEmpty then
-          Ok(toJson(AgentReferenceMappings(matches))(using AgentReferenceMappings.apiWrites("agentCode")))
-        else
-          NotFound
-        end if
-
-      }
-
-  }
-
-  end findAgentCodeMappings
 
   def findMappings(
     key: String,

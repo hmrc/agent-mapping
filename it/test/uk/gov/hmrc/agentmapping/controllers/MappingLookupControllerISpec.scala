@@ -96,7 +96,7 @@ with ScalaFutures:
           (enrolmentType, agentRefMappings) <- mappingsByEnrolmentType
           mapping <- agentRefMappings
         do
-          val response = callGet(s"/mappings/key/${enrolmentType.dbKey}/code/${mapping.identifier}")
+          val response = callGet(s"/mappings/service/${enrolmentType.key}/value/${mapping.identifier}")
           response.status shouldBe 200 withClue response.json
 
           // Build expected ARNs for this identifier and enrolment type from test data
@@ -109,16 +109,16 @@ with ScalaFutures:
 
           // Parse response and verify it matches expected ARNs
           val actualArns = response.json.as[Seq[String]].sorted
-          actualArns shouldBe expectedArns withClue s"For ${enrolmentType.dbKey}/${mapping.identifier}"
+          actualArns shouldBe expectedArns withClue s"For ${enrolmentType.key}/${mapping.identifier}"
 
       "returns an empty list when the mapping does not exist" in:
         isLoggedIn
 
-        val enrolmentKeys = LegacyAgentEnrolmentType.values.map(_.dbKey).toSeq
+        val enrolmentKeys = LegacyAgentEnrolmentType.values.map(_.key).toSeq
 
         for enrolmentKey <- enrolmentKeys
         do
-          val response = callGet(s"/mappings/key/$enrolmentKey/code/AGENT123")
+          val response = callGet(s"/mappings/service/$enrolmentKey/value/AGENT123")
           response.status shouldBe 200 withClue response.json
           response.json shouldBe JsArray.empty
 
@@ -129,7 +129,7 @@ with ScalaFutures:
           (enrolmentType, agentRefMappings) <- mappingsByEnrolmentType
           mapping <- agentRefMappings
         do
-          val response = callGet(s"/mappings/key/${enrolmentType.dbKey}/code/${mapping.identifier}")
+          val response = callGet(s"/mappings/service/${enrolmentType.key}/value/${mapping.identifier}")
           response.status shouldBe 401
 
   "looking up a ARN for the agent code" should:

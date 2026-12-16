@@ -44,20 +44,21 @@ with RequestAwareLogging:
         for results <- repositories.getAllIdentifiersBy(arn)
         yield Ok(Json.toJson(enrolmentKeyToIdentifiers(results)))
 
-  def mappingsByKeyAndAgentCode(
-    enrolmentKey: String,
-    agentCode: String
+  def mappingsByService(
+    enrolmentService: LegacyAgentEnrolmentType,
+    value: String // Enrolment identifier
   ): Action[AnyContent] = Action.async:
     case given Request[?] =>
       authActions.authorised():
         val repository =
-          LegacyAgentEnrolmentType.findByDataBaseKey(enrolmentKey) match
-            case None => throw new NotFoundException(s"Enrolment key $enrolmentKey not found")
+          LegacyAgentEnrolmentType.findByName(enrolmentService.key) match
+            case None => throw new NotFoundException(s"Enrolment key $enrolmentService not found")
             case Some(legacyAgentEnrolmentType) => repositories.get(legacyAgentEnrolmentType)
 
-        for arns <- repository.findArnBy(agentCode)
+        for arns <- repository.findArnBy(value)
         yield Ok(Json.toJson(arns))
 
+  // Probably needs deleting as the usecase where an enrolment is not known doesn't seem to be necessary.
   def mappingsByAgentCode(code: String): Action[AnyContent] = Action.async:
     case given Request[?] =>
       authActions.authorised():
